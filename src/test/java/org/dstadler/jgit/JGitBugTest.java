@@ -1,6 +1,8 @@
 package org.dstadler.jgit;
 
 import org.dstadler.jgit.helper.CookbookHelper;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.ObjectLoader;
 import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.Ref;
@@ -9,6 +11,7 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -17,8 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 public class JGitBugTest {
     @Test
-    public void testRevWalkDisposeClosesReader() throws IOException {
+    public void testRevWalkDisposeClosesReader() throws IOException, GitAPIException {
         try (Repository repo = CookbookHelper.openJGitCookbookRepository()) {
+            // print out all refs to debug test-failures in GitHub Actions
+            printRefs(repo);
+
             try (ObjectReader reader = repo.newObjectReader()) {
                 assertNotNull(reader, "Need to get back an ObjectReader");
                 try (RevWalk walk = new RevWalk(reader)) {
@@ -31,6 +37,28 @@ public class JGitBugTest {
                     ObjectLoader loader = reader.open(head.getObjectId());
                     assertNotNull(loader);
                 }
+            }
+        }
+    }
+
+    private static void printRefs(Repository repo) throws GitAPIException {
+        // all refs
+        try (Git git = new Git(repo)) {
+            Collection<Ref> refs = git.lsRemote().call();
+            for (Ref ref : refs) {
+                System.out.println("Ref: " + ref);
+            }
+
+            // heads only
+            refs = git.lsRemote().setHeads(true).call();
+            for (Ref ref : refs) {
+                System.out.println("Head: " + ref);
+            }
+
+            // tags only
+            refs = git.lsRemote().setTags(true).call();
+            for (Ref ref : refs) {
+                System.out.println("Remote tag: " + ref);
             }
         }
     }

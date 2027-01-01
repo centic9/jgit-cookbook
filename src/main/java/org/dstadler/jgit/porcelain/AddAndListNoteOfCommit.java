@@ -40,7 +40,7 @@ public class AddAndListNoteOfCommit {
 
 	public static void main(String[] args) throws IOException, GitAPIException {
 		try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
-    		Ref head = repository.exactRef("refs/heads/master");
+    		Ref head = repository.exactRef("HEAD");
     		System.out.println("Found head: " + head);
 
             try (RevWalk walk = new RevWalk(repository)) {

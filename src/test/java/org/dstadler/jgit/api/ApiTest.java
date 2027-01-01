@@ -51,7 +51,8 @@ public class ApiTest {
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             try (RevWalk revWalk = new RevWalk( repository )) {
                 ObjectId resolve = repository.resolve( "refs/heads/master" );
-                assertNotNull(resolve, "Did not find refs/heads/master");
+                assertNotNull(resolve, "Did not find refs/heads/master, having HEAD: " +
+                        repository.exactRef("HEAD"));
 
                 RevCommit masterHead = revWalk.parseCommit( resolve);
 

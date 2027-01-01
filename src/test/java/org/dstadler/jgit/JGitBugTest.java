@@ -31,7 +31,7 @@ public class JGitBugTest {
                     walk.dispose();
 
                     Ref head = repo.exactRef("refs/heads/master");
-                    System.out.println("Found head: " + head);
+                    System.out.println("Found head: " + head + " and HEAD: " + repo.exactRef("HEAD"));
                     assertNotNull(head, "Need to find head on master-branch");
 
                     ObjectLoader loader = reader.open(head.getObjectId());

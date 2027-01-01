@@ -35,7 +35,7 @@ public class CheckMergeStatusOfCommit {
     public static void main(String[] args) throws IOException {
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             try (RevWalk revWalk = new RevWalk( repository )) {
-                ObjectId head = repository.resolve("refs/heads/master");
+                ObjectId head = repository.resolve("HEAD");
                 System.out.println("Found head: " + head);
                 RevCommit masterHead = revWalk.parseCommit(head);
 

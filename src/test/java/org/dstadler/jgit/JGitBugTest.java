@@ -8,6 +8,7 @@ import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevWalk;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -30,14 +31,33 @@ public class JGitBugTest {
                 try (RevWalk walk = new RevWalk(reader)) {
                     walk.dispose();
 
-                    Ref head = repo.exactRef("refs/heads/master");
-                    System.out.println("Found head: " + head + " and HEAD: " + repo.exactRef("HEAD"));
+                    Ref head = checkForPullRequestBranch(repo);
+
                     assertNotNull(head, "Need to find head on master-branch");
 
                     ObjectLoader loader = reader.open(head.getObjectId());
                     assertNotNull(loader);
                 }
             }
+        }
+    }
+
+    private static Ref checkForPullRequestBranch(Repository repo) throws IOException {
+        Ref head = repo.exactRef("refs/heads/master");
+        System.out.println("Found head: " + head + " and HEAD: " + repo.exactRef("HEAD") +
+                " and branch " + repo.getBranch());
+
+        // when CI runs for a PR via GitHub Actions, the current branch is not master
+        assumeNotPullRequest(repo, head);
+
+        return head;
+    }
+
+    public static void assumeNotPullRequest(Repository repo, Object head) throws IOException {
+        if (repo.getBranch().startsWith("pull/")) {
+            Assumptions.assumeTrue(head != null,
+                    "Need to find head on master-branch, this fails in GitHub, having HEAD: " +
+                repo.exactRef("HEAD"));
         }
     }
 

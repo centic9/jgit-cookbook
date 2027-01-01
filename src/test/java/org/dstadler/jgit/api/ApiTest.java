@@ -1,5 +1,6 @@
 package org.dstadler.jgit.api;
 
+import org.dstadler.jgit.JGitBugTest;
 import org.dstadler.jgit.helper.CookbookHelper;
 import org.dstadler.jgit.porcelain.ShowLog;
 import org.eclipse.jgit.errors.MissingObjectException;
@@ -51,6 +52,10 @@ public class ApiTest {
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             try (RevWalk revWalk = new RevWalk( repository )) {
                 ObjectId resolve = repository.resolve( "refs/heads/master" );
+
+                // when CI runs for a PR via GitHub Actions, the current branch is not master
+                JGitBugTest.assumeNotPullRequest(repository, resolve);
+
                 assertNotNull(resolve, "Did not find refs/heads/master, having HEAD: " +
                         repository.exactRef("HEAD"));
 

@@ -3,6 +3,7 @@ package org.dstadler.jgit.api;
 import org.dstadler.jgit.JGitBugTest;
 import org.dstadler.jgit.helper.CookbookHelper;
 import org.dstadler.jgit.porcelain.ShowLog;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.errors.MissingObjectException;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
@@ -47,7 +48,7 @@ public class ApiTest {
     }
 
     @Test
-    public void testFailure() throws IOException {
+    public void testFailure() throws IOException, GitAPIException {
         // perform a specific check for things that seem to fail in github/travis checking
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             try (RevWalk revWalk = new RevWalk( repository )) {

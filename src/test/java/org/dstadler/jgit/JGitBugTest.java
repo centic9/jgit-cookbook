@@ -54,7 +54,8 @@ public class JGitBugTest {
     }
 
     public static void assumeNotPullRequest(Repository repo, Object head) throws IOException {
-        if (repo.getBranch().startsWith("pull/")) {
+        if (repo.getBranch().startsWith("pull/") ||
+                repo.getBranch().equals("HEAD")) {
             Assumptions.assumeTrue(head != null,
                     "Need to find head on master-branch, this fails in GitHub, having HEAD: " +
                 repo.exactRef("HEAD"));

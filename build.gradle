@@ -8,10 +8,10 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r'
-	implementation 'org.eclipse.jgit:org.eclipse.jgit.archive:7.8.0.202609011348-r'
-	implementation 'org.eclipse.jgit:org.eclipse.jgit.ssh.jsch:7.8.0.202609011348-r'
-	implementation 'org.eclipse.jgit:org.eclipse.jgit.ssh.apache:7.8.0.202609011348-r'
+	implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r'
+	implementation 'org.eclipse.jgit:org.eclipse.jgit.archive:7.8.1.202611041320-r'
+	implementation 'org.eclipse.jgit:org.eclipse.jgit.ssh.jsch:7.8.1.202611041320-r'
+	implementation 'org.eclipse.jgit:org.eclipse.jgit.ssh.apache:7.8.1.202611041320-r'
 	implementation 'commons-io:commons-io:2.22.0'
 	implementation 'org.slf4j:slf4j-simple:2.0.20'
 

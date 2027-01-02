@@ -3,7 +3,6 @@ package org.dstadler.jgit;
 import org.dstadler.jgit.helper.CookbookHelper;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
-import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.ObjectLoader;
 import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.Ref;
@@ -56,21 +55,9 @@ public class JGitBugTest {
 
     public static void assumeNotPullRequest(Repository repo, Object head) throws IOException, GitAPIException {
         // check if current ref equals one of the branches
-        boolean foundPRBranch = false;
-        try (Git git = new Git(repo)) {
-            Collection<Ref> refs = git.lsRemote().call();
-            for (Ref ref : refs) {
-                if (repo.getBranch().equals(ObjectId.toString(ref.getObjectId()))
-                    && ref.getName().startsWith("pull/")) {
-                    System.out.println("Found PR-branch: " + ref);
-                    foundPRBranch = true;
-                }
-            }
-        }
+        boolean foundPRBranch = CookbookHelper.isPRBranch(repo);
 
-        if (repo.getBranch().startsWith("pull/") ||
-                repo.getBranch().equals("HEAD") ||
-                foundPRBranch) {
+        if (foundPRBranch) {
             Assumptions.assumeTrue(head != null,
                     "Need to find head on master-branch, this fails in GitHub, having HEAD: " +
                 repo.exactRef("HEAD"));

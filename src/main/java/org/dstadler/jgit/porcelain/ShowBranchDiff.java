@@ -51,6 +51,11 @@ public class ShowBranchDiff {
                     System.out.println("Created local testbranch with ref: " + ref);
                 }
 
+                if (repository.findRef("refs/heads/master") == null && CookbookHelper.isPRBranch(repository)) {
+                    System.out.println("Cannot resolve master when building a detached HEAD on a PR branch");
+                    return;
+                }
+
                 // the diff works on TreeIterators, we prepare two for the two branches
                 AbstractTreeIterator oldTreeParser = prepareTreeParser(repository, "refs/heads/testbranch");
                 AbstractTreeIterator newTreeParser = prepareTreeParser(repository, "refs/heads/master");

@@ -16,11 +16,6 @@ package org.dstadler.jgit.porcelain;
  * limitations under the License.
  */
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-
 import org.apache.commons.io.FileUtils;
 import org.dstadler.jgit.helper.CookbookHelper;
 import org.eclipse.jgit.api.Git;
@@ -28,6 +23,10 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.archive.ArchiveFormats;
 import org.eclipse.jgit.lib.Repository;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 
 
 /**
@@ -59,7 +58,7 @@ public class CreateArchive {
             // finally call the ArchiveCommand to write out using the various supported formats
             try (Git git = new Git(repository)) {
                 git.archive()
-                        .setTree(repository.resolve("master"))
+                        .setTree(repository.resolve(repository.getBranch()))
                         .setFormat(format)
                         .setOutputStream(out)
                         .call();

@@ -16,6 +16,12 @@ package org.dstadler.jgit.porcelain;
    limitations under the License.
  */
 
+import org.dstadler.jgit.helper.CookbookHelper;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.revwalk.RevCommit;
+
 import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -23,13 +29,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.stream.Collectors;
-
-import org.dstadler.jgit.helper.CookbookHelper;
-import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.api.errors.GitAPIException;
-import org.eclipse.jgit.lib.Repository;
-import org.eclipse.jgit.revwalk.RevCommit;
-
 
 
 /**
@@ -63,7 +62,12 @@ public class ShowLog {
                 }
                 System.out.println("Had " + count + " commits overall on test-branch");
 
-				System.out.println("Listing commits on testbranch but not on master (i.e. unmerged)");
+                if (repository.resolve("master") == null && CookbookHelper.isPRBranch(repository)) {
+                    System.out.println("Cannot resolve master when building a detached HEAD on a PR branch");
+                    return;
+                }
+
+                System.out.println("Listing commits on testbranch but not on master (i.e. unmerged)");
                 logs = git.log()
                         .not(repository.resolve("master"))
                         .add(repository.resolve("remotes/origin/testbranch"))

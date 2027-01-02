@@ -17,6 +17,7 @@ package org.dstadler.jgit.api;
  */
 
 import org.dstadler.jgit.helper.CookbookHelper;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
@@ -31,9 +32,14 @@ import java.io.IOException;
  */
 public class WalkRev {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, GitAPIException {
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             Ref head = repository.exactRef("refs/heads/master");
+
+            if (head == null && CookbookHelper.isPRBranch(repository)) {
+                System.out.println("Cannot resolve master when building a detached HEAD on a PR branch");
+                return;
+            }
 
             // a RevWalk allows to walk over commits based on some filtering that is defined
             try (RevWalk walk = new RevWalk(repository)) {

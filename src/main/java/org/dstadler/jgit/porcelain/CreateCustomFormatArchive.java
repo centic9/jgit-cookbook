@@ -97,7 +97,7 @@ public class CreateCustomFormatArchive {
                     // finally call the ArchiveCommand to write out using the given format
                     try (Git git = new Git(repository)) {
                         git.archive()
-                                .setTree(repository.resolve("master"))
+                                .setTree(repository.resolve(repository.getBranch()))
                                 .setFormat("myzip")
                                 .setOutputStream(out)
                                 .call();

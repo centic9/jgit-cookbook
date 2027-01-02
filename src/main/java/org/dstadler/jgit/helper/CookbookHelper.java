@@ -16,12 +16,17 @@ package org.dstadler.jgit.helper;
    limitations under the License.
  */
 
-import java.io.File;
-import java.io.IOException;
-
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.diff.DiffEntry;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collection;
 
 
 public class CookbookHelper {
@@ -55,4 +60,19 @@ public class CookbookHelper {
 				diff.getOldMode(), diff.getNewMode(),
 				diff.getOldPath().equals(diff.getNewPath()) ? diff.getNewPath() : diff.getOldPath() + " -> " + diff.getNewPath());
 	}
+
+    public static boolean isPRBranch(Repository repo) throws GitAPIException, IOException {
+        boolean foundPRBranch = false;
+        try (Git git = new Git(repo)) {
+            Collection<Ref> refs = git.lsRemote().call();
+            for (Ref ref : refs) {
+                if (repo.getBranch().equals(ObjectId.toString(ref.getObjectId()))
+                        && ref.getName().startsWith("refs/pull/")) {
+                    System.out.println("Found PR-branch: " + ref);
+                    foundPRBranch = true;
+                }
+            }
+        }
+        return foundPRBranch;
+    }
 }

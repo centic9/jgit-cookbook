@@ -17,6 +17,7 @@ package org.dstadler.jgit.api;
  */
 
 import org.dstadler.jgit.helper.CookbookHelper;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 
@@ -26,10 +27,15 @@ import java.io.IOException;
  */
 public class GetRefFromName {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, GitAPIException {
         try (Repository repository = CookbookHelper.openJGitCookbookRepository()) {
             // the Ref holds an ObjectId for any type of object (tree, commit, blob, tree)
             Ref head = repository.exactRef("refs/heads/master");
+            if (head == null && CookbookHelper.isPRBranch(repository)) {
+                System.out.println("Cannot resolve master when building a detached HEAD on a PR branch");
+                return;
+            }
+
             System.out.println("Ref of refs/heads/master: " + head + ": " + head.getName() + " - " + head.getObjectId().getName());
         }
     }
